@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock Paper Scissors Tournament</title>
+<style>
+body {
+font-family: 'Arial Black', Arial, sans-serif;
+text-align: center;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white;
+padding: 20px;
+margin: 0;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+justify-content: center;
+}
+h1 {
+font-size: 2.5em;
+margin-bottom: 10px;
+text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+#players {
+display: flex;
+justify-content: space-around;
+margin: 30px 0;
+flex-wrap: wrap;
+}
+.player {
+background: rgba(255,255,255,0.2);
+border-radius: 20px;
+padding: 20px;
+margin: 10px;
+min-width: 250px;
+backdrop-filter: blur(10px);
+box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.player h2 {
+margin: 0 0 15px;
+font-size: 1.5em;
+}
+#player1-input, #player2-input {
+padding: 8px;
+font-size: 1.1em;
+border: none;
+border-radius: 10px;
+margin-bottom: 10px;
+width: 80%;
+}
+.choices {
+display: flex;
+justify-content: space-around;
+margin: 15px 0;
+}
+.choice-btn {
+background: rgba(255,255,255,0.3);
+border: none;
+font-size: 2em;
+padding: 15px;
+border-radius: 50%;
+cursor: pointer;
+transition: all 0.3s;
+margin: 0 5px;
+}
+.choice-btn:hover {
+transform: scale(1.1);
+background: rgba(255,255,255,0.5);
+}
+.choice-btn.selected {
+background: #FFD700;
+color: #333;
+transform: scale(1.2);
+box-shadow: 0 0 20px #FFD700;
+}
+#showdown {
+padding: 15px 30px;
+font-size: 1.5em;
+background: #FF6B6B;
+color: white;
+border: none;
+border-radius: 30px;
+cursor: pointer;
+margin: 20px;
+font-weight: bold;
+transition: all 0.3s;
+display: none;
+}
+#showdown:hover {
+background: #FF5252;
+transform: scale(1.05);
+}
+#showdown:disabled {
+background: #666;
+cursor: not-allowed;
+transform: none;
+}
+#result {
+font-size: 2em;
+margin: 20px;
+min-height: 80px;
+font-weight: bold;
+opacity: 0;
+transform: translateY(20px);
+transition: all 0.5s;
+}
+#result.show {
+opacity: 1;
+transform: translateY(0);
+}
+.winner { color: #FFD700; text-shadow: 0 0 10px #FFD700; }
+.loser { color: #FF6B6B; }
+#score {
+font-size: 1.5em;
+margin: 20px;
+}
+#reset {
+padding: 10px 20px;
+font-size: 1.1em;
+background: #4CAF50;
+color: white;
+border: none;
+border-radius: 20px;
+cursor: pointer;
+margin-top: 10px;
+}
+#reset:hover {
+background: #45a049;
+}
+@media (max-width: 768px) {
+#players { flex-direction: column; align-items: center; }
+.player { min-width: auto; }
+}
+</style>
+</head>
+<body>
+<h1>🗿📄✂️ Rock Paper Scissors! 🗿📄✂️</h1>
+<p>Perfect for team huddles! Enter names, choose wisely, and battle! 👊</p>
+
+<div id="players">
+<div class="player" id="player1">
+<h2>Player 1</h2>
+<input type="text" id="player1-input" placeholder="Enter Player 1 name" value="Player 1">
+<div class="choices">
+<button class="choice-btn" data-choice="rock">🗿</button>
+<button class="choice-btn" data-choice="paper">📄</button>
+<button class="choice-btn" data-choice="scissors">✂️</button>
+</div>
+</div>
+<div class="player" id="player2">
+<h2>Player 2</h2>
+<input type="text" id="player2-input" placeholder="Enter Player 2 name" value="Player 2">
+<div class="choices">
+<button class="choice-btn" data-choice="rock">🗿</button>
+<button class="choice-btn" data-choice="paper">📄</button>
+<button class="choice-btn" data-choice="scissors">✂️</button>
+</div>
+</div>
+</div>
+
+<button id="showdown">Showdown! ⚔️</button>
+<div id="result"></div>
+<div id="score">Score: Player 1 0 - 0 Player 2</div>
+<button id="reset">New Match</button>
+
+<script>
+let p1Choice = null;
+let p2Choice = null;
+let p1Score = 0;
+let p2Score = 0;
+
+const choiceEmojis = {
+rock: '🗿',
+paper: '📄',
+scissors: '✂️'
+};
+
+const getWinner = (p1, p2) => {
+if (p1 === p2) return 'tie';
+if ((p1 === 'rock' && p2 === 'scissors') ||
+(p1 === 'scissors' && p2 === 'paper') ||
+(p1 === 'paper' && p2 === 'rock')) {
+return 'p1';
+}
+return 'p2';
+};
+
+const outcomes = {
+'p1': ['crushes', 'cuts', 'covers'],
+'p2': ['is crushed by', 'is cut by', 'covers'],
+'tie': ['It\'s a tie! 🤝']
+};
+
+// Player 1 buttons
+document.querySelectorAll('#player1 .choice-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+document.querySelectorAll('#player1 .choice-btn').forEach(b => b.classList.remove('selected'));
+btn.classList.add('selected');
+p1Choice = btn.dataset.choice;
+checkReady();
+});
+});
+
+// Player 2 buttons
+document.querySelectorAll('#player2 .choice-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+document.querySelectorAll('#player2 .choice-btn').forEach(b => b.classList.remove('selected'));
+btn.classList.add('selected');
+p2Choice = btn.dataset.choice;
+checkReady();
+});
+});
+
+function checkReady() {
+document.getElementById('showdown').style.display = (p1Choice && p2Choice) ? 'inline-block' : 'none';
+}
+
+document.getElementById('showdown').addEventListener('click', () => {
+const p1Name = document.getElementById('player1-input').value || 'Player 1';
+const p2Name = document.getElementById('player2-input').value || 'Player 2';
+const winner = getWinner(p1Choice, p2Choice);
+let message;
+
+if (winner === 'tie') {
+message = outcomes.tie[0];
+} else {
+const p1 = winner === 'p1';
+const victor = p1 ? p1Name : p2Name;
+const loser = p1 ? p2Name : p1Name;
+const action = outcomes[winner][Math.floor(Math.random() * outcomes[winner].length)];
+message = `${victor} ${action} ${loser}! 🎉`;
+if (p1) p1Score++; else p2Score++;
+}
+
+document.getElementById('result').innerHTML = `
+${p1Name}: ${choiceEmojis[p1Choice]}<br>
+${p2Name}: ${choiceEmojis[p2Choice]}<br><br>
+<span class="${winner}">${message}</span>
+`;
+document.getElementById('result').classList.add('show');
+document.getElementById('score').textContent = `Score: ${p1Name} ${p1Score} - ${p2Score} ${p2Name}`;
+
+// Hide showdown
+document.getElementById('showdown').style.display = 'none';
+});
+
+document.getElementById('reset').addEventListener('click', () => {
+p1Choice = null;
+p2Choice = null;
+document.querySelectorAll('.choice-btn').forEach(btn => btn.classList.remove('selected'));
+document.getElementById('result').classList.remove('show');
+document.getElementById('result').innerHTML = '';
+checkReady();
+});
+</script>
+</body>
+</html>
